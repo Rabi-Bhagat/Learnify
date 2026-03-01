@@ -1,9 +1,7 @@
 import React, { useState } from "react";
 import { FaUser, FaEnvelope, FaLock } from "react-icons/fa";
 import { Link, useNavigate } from "react-router-dom";
-import { createUserWithEmailAndPassword, updateProfile } from "firebase/auth";
-import { auth } from "../config/firebase";
-import signinImage from "../assets/signin.png"; // Make sure this path is correct
+import { authAPI } from "../services/api";
 
 const Signup = () => {
   const [username, setUsername] = useState("");
@@ -16,8 +14,8 @@ const Signup = () => {
   const handleSubmit = async (event) => {
     event.preventDefault();
 
-    if (password.length < 6) {
-      setError("Password must be at least 6 characters long.");
+    if (password.length < 5) {
+      setError("Password must be at least 5 characters long.");
       return;
     }
 
@@ -25,34 +23,29 @@ const Signup = () => {
     setError("");
 
     try {
-      const userCredential = await createUserWithEmailAndPassword(
-        auth,
-        email,
-        password
-      );
-      const user = userCredential.user;
-
-      // Update the user's display name
-      await updateProfile(user, {
-        displayName: username,
-      });
-
-      // Store user info
-      localStorage.setItem("userToken", await user.getIdToken());
-      localStorage.setItem("userId", user.uid);
-
-      // Redirect to dashboard
-      navigate("/dashboard");
+      const data = await authAPI.signup(username, email, password);
+      
+      if (data.message === "OTP sent to your email") {
+        // Show OTP verification message
+        alert("Please check your email for OTP verification code");
+        // For now, redirect to login
+        navigate("/login");
+      } else if (data.accessToken) {
+        localStorage.setItem("userToken", data.accessToken);
+        localStorage.setItem("refreshToken", data.refreshToken);
+        localStorage.setItem("userId", data.userId);
+        localStorage.setItem("userName", username);
+        navigate("/dashboard");
+      }
     } catch (error) {
-      // Provide user-friendly error messages
-      if (error.code === "auth/email-already-in-use") {
+      if (error.message.includes("already exists")) {
         setError("This email address is already in use.");
-      } else if (error.code === "auth/invalid-email") {
+      } else if (error.message.includes("valid email")) {
         setError("Please enter a valid email address.");
       } else {
-        setError("Failed to create an account. Please try again.");
+        setError(error.message || "Failed to create an account. Please try again.");
       }
-      console.error("Firebase signup error:", error.message);
+      console.error("Signup error:", error.message);
     } finally {
       setLoading(false);
     }
@@ -62,7 +55,8 @@ const Signup = () => {
     <div style={styles.container}>
       {/* Left Panel with Image */}
       <div style={styles.leftPanel}>
-        <img src={signinImage} alt="Illustration" style={styles.sideImage} />
+        <h1 style={styles.logoText}>Learnify.</h1>
+        <p style={styles.tagline}>Unlock your language potential today</p>
       </div>
 
       {/* Right Panel with Form */}
@@ -140,112 +134,105 @@ const Signup = () => {
 
 // Styles from your Login.jsx file, with 'signupButton' added
 const styles = {
-  container: { display: "flex", minHeight: "100vh", background: "#0f1724" },
+  container: { 
+    display: "flex", 
+    minHeight: "100vh", 
+    background: "var(--bg-secondary)", 
+    fontFamily: "Inter, sans-serif"
+  },
   leftPanel: {
     flex: 1,
     display: "flex",
+    flexDirection: "column",
     alignItems: "center",
     justifyContent: "center",
     padding: 40,
+    background: "linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-tertiary) 100%)",
+    borderRight: "1px solid var(--border-color)",
   },
-  sideImage: { maxWidth: "90%", borderRadius: 12 },
+  logoText: {
+    color: "var(--text-primary)", 
+    fontSize: "3.5rem", 
+    fontWeight: "700",
+    letterSpacing: "-1.5px",
+    background: "-webkit-linear-gradient(45deg, var(--accent-primary), var(--accent-secondary))",
+    WebkitBackgroundClip: "text",
+    WebkitTextFillColor: "transparent",
+    marginBottom: "1rem"
+  },
+  tagline: {
+    color: "var(--text-secondary)",
+    fontSize: "1.2rem",
+    fontWeight: "400"
+  },
   rightPanel: {
-    width: 520,
-    padding: 40,
+    width: "100%",
+    maxWidth: 600,
+    padding: 60,
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
   },
   formContainer: {
     width: "100%",
-    background: "#111827",
-    padding: 28,
-    borderRadius: 8,
-    color: "#fff",
+    background: "rgba(30, 41, 59, 0.4)",
+    backdropFilter: "blur(12px)",
+    WebkitBackdropFilter: "blur(12px)",
+    padding: 48,
+    borderRadius: "var(--radius-lg)",
+    border: "1px solid var(--border-color)",
+    boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.5)",
+    color: "var(--text-primary)",
   },
-  title: { marginBottom: 16, textAlign: "center", color: "#e5e7eb" },
-  inputGroup: { marginBottom: 16 }, // Increased margin
-  label: {
-    display: "flex", // Use flex to align icon and text
-    alignItems: "center",
-    marginBottom: 8, // Increased margin
-    color: "#cbd5e1",
-    fontSize: "0.9rem",
+  title: { 
+    marginBottom: 32, 
+    fontSize: "2rem",
+    fontWeight: "600",
+    letterSpacing: "-0.5px"
+  },
+  inputGroup: { marginBottom: 20 },
+  label: { 
+    display: "block", 
+    marginBottom: 8, 
+    color: "var(--text-secondary)",
+    fontSize: "0.95rem",
+    fontWeight: "500"
   },
   input: {
     width: "100%",
-    padding: 12, // Increased padding
-    borderRadius: 6,
-    border: "1px solid #334155",
-    background: "#0b1220",
-    color: "#fff",
+    padding: "14px 16px",
+    borderRadius: "var(--radius-md)",
+    border: "1px solid rgba(255, 255, 255, 0.1)",
+    background: "rgba(15, 23, 42, 0.6)",
+    color: "var(--text-primary)",
     fontSize: "1rem",
+    transition: "all var(--transition-fast)",
   },
-  icon: { marginRight: 8, color: "#9ca3af" }, // Added icon color
-
-  // Added signupButton style (identical to loginButton)
+  icon: { marginRight: 10, color: "var(--text-secondary)", verticalAlign: "bottom" },
   signupButton: {
     width: "100%",
-    padding: 12,
-    borderRadius: 6,
-    background: "#0369a1",
+    padding: "16px",
+    borderRadius: "var(--radius-md)",
+    background: "linear-gradient(to right, var(--accent-primary), var(--accent-secondary))",
     color: "#fff",
     border: "none",
     cursor: "pointer",
-    marginTop: 8,
+    marginTop: 12,
     fontSize: "1rem",
     fontWeight: "600",
+    boxShadow: "0 4px 14px 0 rgba(56, 189, 248, 0.39)",
+    transition: "all var(--transition-fast)",
   },
-
-  // Re-using styles from Login.jsx
-  googleSignIn: {
-    width: "100%",
-    padding: 10,
-    borderRadius: 6,
-    background: "#fff",
-    color: "#000",
-    border: "none",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-    marginTop: 12,
-  },
-  divider: {
-    display: "flex",
-    alignItems: "center",
-    gap: 8,
-    marginTop: 16,
-    marginBottom: 16,
-  },
-  line: { flex: 1, height: 1, background: "#334155" },
-  dividerText: { color: "#9ca3af" },
-  signupText: { marginTop: 16, color: "#9ca3af", textAlign: "center" },
-  signupLink: { color: "#93c5fd", textDecoration: "none" },
+  signupText: { marginTop: 32, color: "var(--text-secondary)", textAlign: "center" },
+  signupLink: { color: "var(--accent-primary)", fontWeight: "500", marginLeft: 4 },
   error: {
-    backgroundColor: "rgba(255,0,0,0.06)",
-    color: "#ff7b7b",
-    padding: 10,
-    borderRadius: 6,
-    marginBottom: 12,
-    textAlign: "center",
-  },
-  codeButton: {
-    padding: "8px 12px",
-    borderRadius: 6,
-    background: "#065f46",
-    color: "#fff",
-    border: "none",
-    cursor: "pointer",
-  },
-  secondaryButton: {
-    padding: "10px 12px",
-    borderRadius: 6,
-    background: "transparent",
-    color: "#fff",
-    border: "1px solid #334155",
-    cursor: "pointer",
-  },
+    backgroundColor: "rgba(239, 68, 68, 0.1)",
+    color: "var(--error-color)",
+    padding: "12px 16px",
+    borderRadius: "var(--radius-md)",
+    marginBottom: 24,
+    border: "1px solid rgba(239, 68, 68, 0.2)"
+  }
 };
 
 export default Signup;

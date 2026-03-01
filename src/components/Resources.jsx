@@ -1,11 +1,9 @@
 import React from "react";
 import { FaBook, FaPencilAlt, FaVideo, FaComments } from "react-icons/fa";
 
-// --- IMPORTANT: Add imports for the Header and Footer components ---
 import Header from "./Header";
 import Footer from "./Footer";
 
-// Data for our resource cards. Storing it in an array makes it easy to add more later.
 const resourcesData = [
   {
     icon: <FaBook size={30} />,
@@ -35,7 +33,6 @@ const resourcesData = [
   },
 ];
 
-// A sub-component for each resource card to keep the code clean
 const ResourceCard = ({ icon, title, description, link }) => (
   <div style={styles.card}>
     <div style={styles.iconCircle}>{icon}</div>
@@ -75,13 +72,12 @@ const Resources = () => {
   );
 };
 
-// Styles for the Resources page
 const styles = {
   container: {
     padding: "40px 60px",
     maxWidth: "1200px",
     margin: "0 auto",
-    minHeight: "70vh", // Ensures the footer doesn't rise up on short pages
+    minHeight: "70vh",
   },
   title: {
     fontSize: "3rem",

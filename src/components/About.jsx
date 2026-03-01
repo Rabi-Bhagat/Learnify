@@ -31,7 +31,7 @@ const About = () => {
   );
 };
 
-// Simple styles to make the page look clean
+// styles
 const styles = {
   container: {
     padding: "40px 60px",

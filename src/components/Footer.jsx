@@ -48,25 +48,31 @@ const Footer = ({ theme = "dark" }) => {
 
 const styles = {
   footerDark: {
-    backgroundColor: "#27293d",
-    padding: "20px 50px",
+    background: "var(--bg-secondary)",
+    padding: "32px 60px",
     display: "flex",
     justifyContent: "space-between",
     alignItems: "center",
-    borderTop: "1px solid #333",
+    borderTop: "1px solid var(--border-color)",
   },
-  linkDark: { color: "#a9a9b2", textDecoration: "none", margin: "0 15px" },
-  footerLight: {
+  linkDark: { 
+    color: "var(--text-secondary)", 
+    textDecoration: "none", 
+    margin: "0 16px",
+    fontWeight: "500",
+    transition: "color var(--transition-fast)" 
+  },
+  footerLight: { // Leaving light mode intact but shifting variables as needed if light mode is used
     backgroundColor: "#f9f9f9",
-    padding: "20px 50px",
+    padding: "32px 60px",
     display: "flex",
     justifyContent: "space-between",
     alignItems: "center",
     borderTop: "1px solid #e0e0e0",
     color: "#555",
   },
-  linkLight: { color: "#555", textDecoration: "none", margin: "0 15px" },
-  socialIcons: { display: "flex", gap: "15px" },
+  linkLight: { color: "#555", textDecoration: "none", margin: "0 16px", fontWeight: "500" },
+  socialIcons: { display: "flex", gap: "20px" },
 };
 
 export default Footer;

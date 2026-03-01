@@ -1,12 +1,53 @@
-import React from "react";
-import { useParams, Link } from "react-router-dom";
-import { coursesData } from "./Course";
+import React, { useState, useEffect } from "react";
+import { useParams, Link, useNavigate } from "react-router-dom";
+import { fallbackCoursesData } from "./Course";
+import { courseAPI } from "../services/api";
 import Header from "../components/Dashboard_header";
 import Footer from "../components/Footer";
 
 const Enroll = () => {
   const { id } = useParams();
-  const course = coursesData[Number(id)] || null;
+  const navigate = useNavigate();
+  const [course, setCourse] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
+
+  useEffect(() => {
+    const storedCourses = localStorage.getItem('courses');
+    if (storedCourses) {
+      const courses = JSON.parse(storedCourses);
+      setCourse(courses[Number(id)]);
+    } else {
+      setCourse(fallbackCoursesData[Number(id)]);
+    }
+    setLoading(false);
+    
+    // Pre-fill email if user is logged in
+    const userEmail = localStorage.getItem('userEmail');
+    if (userEmail) setEmail(userEmail);
+  }, [id]);
+
+  const handleEnrollment = async (e) => {
+    e.preventDefault();
+    try {
+      // In a real app, you'd send this to the backend
+      alert(`Successfully enrolled in ${course.title}!`);
+      navigate('/dashboard');
+    } catch (error) {
+      alert('Enrollment failed. Please try again.');
+    }
+  };
+
+  if (loading) {
+    return (
+      <div style={{ padding: 24, color: "#fff", background: "#1e1e2d", minHeight: "100vh" }}>
+        <Header />
+        <main style={{ padding: 24 }}>Loading...</main>
+        <Footer />
+      </div>
+    );
+  }
 
   if (!course)
     return (
@@ -56,15 +97,23 @@ const Enroll = () => {
         <p>{course.description}</p>
 
         <h3>Enrollment</h3>
-        <p>Fill details and confirm enrollment (demo):</p>
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            alert("Enrolled in " + course.title);
-          }}
-        >
-          <input placeholder="Full name" required style={inputStyle} />
-          <input placeholder="Email" type="email" required style={inputStyle} />
+        <p>Fill details and confirm enrollment:</p>
+        <form onSubmit={handleEnrollment}>
+          <input 
+            placeholder="Full name" 
+            required 
+            style={inputStyle}
+            value={fullName}
+            onChange={(e) => setFullName(e.target.value)}
+          />
+          <input 
+            placeholder="Email" 
+            type="email" 
+            required 
+            style={inputStyle}
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
           <button style={buttonStyle} type="submit">
             Confirm Enrollment
           </button>

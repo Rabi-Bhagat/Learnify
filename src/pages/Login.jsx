@@ -2,13 +2,7 @@ import React, { useState } from "react";
 import { FcGoogle } from "react-icons/fc";
 import { FaEnvelope, FaLock } from "react-icons/fa";
 import { Link, useNavigate } from "react-router-dom";
-import {
-  signInWithEmailAndPassword,
-  GoogleAuthProvider,
-  signInWithPopup,
-} from "firebase/auth";
-import { auth } from "../config/firebase";
-import signinImage from "../assets/signin.png";
+import { authAPI } from "../services/api";
 
 const Login = () => {
   const [email, setEmail] = useState("");
@@ -25,15 +19,16 @@ const Login = () => {
     setError("");
 
     try {
-      const userCredential = await signInWithEmailAndPassword(
-        auth,
-        email,
-        password
-      );
-      const user = userCredential.user;
-      localStorage.setItem("userToken", await user.getIdToken());
-      localStorage.setItem("userId", user.uid);
-      navigate("/dashboard");
+      const data = await authAPI.login(email, password);
+      if (data.accessToken) {
+        localStorage.setItem("userToken", data.accessToken);
+        localStorage.setItem("refreshToken", data.refreshToken);
+        localStorage.setItem("userId", data.userId);
+        localStorage.setItem("userEmail", email);
+        navigate("/dashboard");
+      } else {
+        setError("Login failed. Please try again.");
+      }
     } catch (err) {
       setError(err.message || "Failed to sign in");
     } finally {
@@ -42,21 +37,7 @@ const Login = () => {
   };
 
   const handleGoogleLogin = async () => {
-    setLoading(true);
-    setError("");
-
-    try {
-      const provider = new GoogleAuthProvider();
-      const result = await signInWithPopup(auth, provider);
-      const user = result.user;
-      localStorage.setItem("userToken", await user.getIdToken());
-      localStorage.setItem("userId", user.uid);
-      navigate("/dashboard");
-    } catch (err) {
-      setError(err.message || "Google sign-in failed");
-    } finally {
-      setLoading(false);
-    }
+    setError("Google login requires backend configuration. Please use email/password login.");
   };
 
   // Demo OTP send - for production use backend/email provider
@@ -105,7 +86,8 @@ const Login = () => {
   return (
     <div style={styles.container}>
       <div style={styles.leftPanel}>
-        <img src={signinImage} alt="illustration" style={styles.sideImage} />
+        <h1 style={styles.logoText}>Learnify.</h1>
+        <p style={styles.tagline}>Unlock your language potential today</p>
       </div>
 
       <div style={styles.rightPanel}>
@@ -223,97 +205,149 @@ const Login = () => {
 
 // Minimal styles so login/signup pages render properly
 const styles = {
-  container: { display: "flex", minHeight: "100vh", background: "#0f1724" },
+  container: { 
+    display: "flex", 
+    minHeight: "100vh", 
+    background: "var(--bg-secondary)", 
+    fontFamily: "Inter, sans-serif"
+  },
   leftPanel: {
     flex: 1,
     display: "flex",
+    flexDirection: "column",
     alignItems: "center",
     justifyContent: "center",
     padding: 40,
+    background: "linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-tertiary) 100%)",
+    borderRight: "1px solid var(--border-color)",
   },
-  sideImage: { maxWidth: "90%", borderRadius: 12 },
+  logoText: {
+    color: "var(--text-primary)", 
+    fontSize: "3.5rem", 
+    fontWeight: "700",
+    letterSpacing: "-1.5px",
+    background: "-webkit-linear-gradient(45deg, var(--accent-primary), var(--accent-secondary))",
+    WebkitBackgroundClip: "text",
+    WebkitTextFillColor: "transparent",
+    marginBottom: "1rem"
+  },
+  tagline: {
+    color: "var(--text-secondary)",
+    fontSize: "1.2rem",
+    fontWeight: "400"
+  },
   rightPanel: {
-    width: 520,
-    padding: 40,
+    width: "100%",
+    maxWidth: 600,
+    padding: 60,
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
   },
   formContainer: {
     width: "100%",
-    background: "#111827",
-    padding: 28,
-    borderRadius: 8,
-    color: "#fff",
+    background: "rgba(30, 41, 59, 0.4)",
+    backdropFilter: "blur(12px)",
+    WebkitBackdropFilter: "blur(12px)",
+    padding: 48,
+    borderRadius: "var(--radius-lg)",
+    border: "1px solid var(--border-color)",
+    boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.5)",
+    color: "var(--text-primary)",
   },
-  title: { marginBottom: 16 },
-  inputGroup: { marginBottom: 12 },
-  label: { display: "block", marginBottom: 6, color: "#cbd5e1" },
+  title: { 
+    marginBottom: 32, 
+    fontSize: "2rem",
+    fontWeight: "600",
+    letterSpacing: "-0.5px"
+  },
+  inputGroup: { marginBottom: 20 },
+  label: { 
+    display: "block", 
+    marginBottom: 8, 
+    color: "var(--text-secondary)",
+    fontSize: "0.95rem",
+    fontWeight: "500"
+  },
   input: {
     width: "100%",
-    padding: 10,
-    borderRadius: 6,
-    border: "1px solid #334155",
-    background: "#0b1220",
-    color: "#fff",
+    padding: "14px 16px",
+    borderRadius: "var(--radius-md)",
+    border: "1px solid rgba(255, 255, 255, 0.1)",
+    background: "rgba(15, 23, 42, 0.6)",
+    color: "var(--text-primary)",
+    fontSize: "1rem",
+    transition: "all var(--transition-fast)",
   },
-  icon: { marginRight: 8 },
+  icon: { marginRight: 10, color: "var(--text-secondary)", verticalAlign: "bottom" },
   loginButton: {
     width: "100%",
-    padding: 12,
-    borderRadius: 6,
-    background: "#0369a1",
+    padding: "16px",
+    borderRadius: "var(--radius-md)",
+    background: "linear-gradient(to right, var(--accent-primary), var(--accent-secondary))",
     color: "#fff",
     border: "none",
     cursor: "pointer",
-    marginTop: 8,
+    marginTop: 12,
+    fontSize: "1rem",
+    fontWeight: "600",
+    boxShadow: "0 4px 14px 0 rgba(56, 189, 248, 0.39)",
+    transition: "all var(--transition-fast)",
   },
   googleSignIn: {
     width: "100%",
-    padding: 10,
-    borderRadius: 6,
-    background: "#fff",
-    color: "#000",
-    border: "none",
+    padding: "14px",
+    borderRadius: "var(--radius-md)",
+    background: "var(--bg-tertiary)",
+    color: "var(--text-primary)",
+    border: "1px solid var(--border-color)",
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
-    gap: 8,
-    marginTop: 12,
+    gap: 12,
+    marginTop: 20,
+    fontSize: "1rem",
+    fontWeight: "500",
+    cursor: "pointer",
+    transition: "all var(--transition-fast)",
   },
   divider: {
     display: "flex",
     alignItems: "center",
-    gap: 8,
-    marginTop: 12,
-    marginBottom: 12,
+    gap: 16,
+    marginTop: 24,
+    marginBottom: 8,
   },
-  line: { flex: 1, height: 1, background: "#334155" },
-  dividerText: { color: "#9ca3af" },
-  signupText: { marginTop: 12, color: "#9ca3af" },
-  signupLink: { color: "#93c5fd" },
+  line: { flex: 1, height: 1, background: "var(--border-color)" },
+  dividerText: { color: "var(--text-secondary)", fontSize: "0.9rem" },
+  signupText: { marginTop: 32, color: "var(--text-secondary)", textAlign: "center" },
+  signupLink: { color: "var(--accent-primary)", fontWeight: "500", marginLeft: 4 },
   error: {
-    backgroundColor: "rgba(255,0,0,0.06)",
-    color: "#ff7b7b",
-    padding: 8,
-    borderRadius: 6,
-    marginBottom: 12,
+    backgroundColor: "rgba(239, 68, 68, 0.1)",
+    color: "var(--error-color)",
+    padding: "12px 16px",
+    borderRadius: "var(--radius-md)",
+    marginBottom: 24,
+    border: "1px solid rgba(239, 68, 68, 0.2)"
   },
   codeButton: {
-    padding: "8px 12px",
-    borderRadius: 6,
-    background: "#065f46",
-    color: "#fff",
-    border: "none",
+    padding: "0 20px",
+    borderRadius: "var(--radius-md)",
+    background: "var(--bg-tertiary)",
+    color: "var(--text-primary)",
+    border: "1px solid var(--border-color)",
     cursor: "pointer",
+    fontWeight: "500",
+    whiteSpace: "nowrap"
   },
   secondaryButton: {
-    padding: "10px 12px",
-    borderRadius: 6,
+    padding: "14px 24px",
+    borderRadius: "var(--radius-md)",
     background: "transparent",
-    color: "#fff",
-    border: "1px solid #334155",
+    color: "var(--text-secondary)",
+    border: "1px solid var(--border-color)",
     cursor: "pointer",
+    fontWeight: "500"
   },
 };
 

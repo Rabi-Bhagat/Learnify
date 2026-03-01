@@ -1,7 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
 
-// The HeroSection component definition
 const HeroSection = () => (
   <div style={styles.heroContainer}>
     <div style={{ maxWidth: "50%" }}>
@@ -29,7 +28,6 @@ const HeroSection = () => (
   </div>
 );
 
-// We move only the styles that HeroSection uses into this file
 const styles = {
   heroContainer: {
     display: "flex",
@@ -57,5 +55,4 @@ const styles = {
   },
 };
 
-// CRITICAL: Export the component so other files can import it
 export default HeroSection;

@@ -1,6 +1,5 @@
 import React from "react";
 
-// The InfoCard component definition
 const InfoCard = ({ icon, title, text }) => (
   <div style={styles.card}>
     <div style={styles.iconCircle}>{icon}</div>

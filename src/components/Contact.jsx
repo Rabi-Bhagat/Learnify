@@ -2,7 +2,6 @@ import React, { useState } from "react";
 import Navbar from "../components/Navbar"; // Assuming you want the navbar here
 
 const Contact = () => {
-  // State to manage form inputs
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -19,7 +18,6 @@ const Contact = () => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    // In a real app, you would handle form submission here (e.g., send to an API)
     console.log("Form submitted:", formData);
     alert("Thank you for your message! We will get back to you soon.");
     // Clear the form
@@ -87,7 +85,7 @@ const Contact = () => {
   );
 };
 
-// Styles for the contact page
+// Styles
 const styles = {
   container: {
     padding: "40px 60px",

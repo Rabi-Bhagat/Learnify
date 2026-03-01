@@ -12,6 +12,7 @@
     "react-router-dom": "^6.26.0",
     "react-scripts": "5.0.1"
   },
+  "proxy": "http://localhost:8080",
   "scripts": {
     "start": "react-scripts start"
   },

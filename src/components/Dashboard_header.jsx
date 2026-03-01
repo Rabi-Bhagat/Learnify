@@ -9,20 +9,16 @@ const DashboardHeader = () => (
       style={styles.searchInput}
     />
     <div style={styles.headerRight}>
-      {/* This link will navigate to the profile page */}
       <Link to="/profile" style={styles.settingsButton}>
         Setting...
       </Link>
 
-      {/* The avatar can also link to the profile page */}
       <Link to="/personalDetails" style={styles.avatar}>
         A
       </Link>
     </div>
   </header>
 );
-
-// All the necessary styles for this component, kept in one place
 const styles = {
   header: {
     display: "flex",
@@ -40,7 +36,7 @@ const styles = {
     borderRadius: "8px",
     width: "300px",
     fontSize: "0.9rem",
-    outline: "none", // Removes the default browser outline on focus
+    outline: "none",
   },
   headerRight: {
     display: "flex",
@@ -54,7 +50,7 @@ const styles = {
     borderRadius: "8px",
     cursor: "pointer",
     marginRight: "20px",
-    textDecoration: "none", // Removes underline from the link
+    textDecoration: "none",
   },
   avatar: {
     width: "40px",
@@ -66,7 +62,7 @@ const styles = {
     alignItems: "center",
     fontWeight: "bold",
     color: "#fff",
-    textDecoration: "none", // Removes underline from the link
+    textDecoration: "none",
   },
 };
 

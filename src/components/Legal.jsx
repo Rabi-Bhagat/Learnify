@@ -2,7 +2,6 @@ import React from "react";
 import Header from "./Header";
 import Footer from "./Footer";
 
-// This component displays legal information like Privacy Policy and Terms of Service.
 const Legal = () => {
   return (
     <>
@@ -10,7 +9,6 @@ const Legal = () => {
       <div style={styles.container}>
         <h1 style={styles.mainTitle}>Legal Information</h1>
 
-        {/* Section for Privacy Policy */}
         <section style={styles.section}>
           <h2 style={styles.sectionTitle}>Privacy Policy</h2>
           <p style={styles.lastUpdated}>Last Updated: October 17, 2025</p>
@@ -31,7 +29,6 @@ const Legal = () => {
           </p>
         </section>
 
-        {/* Section for Terms of Service */}
         <section style={styles.section}>
           <h2 style={styles.sectionTitle}>Terms of Service</h2>
           <p style={styles.paragraph}>
@@ -58,7 +55,6 @@ const Legal = () => {
   );
 };
 
-// Styles for the Legal page, designed for readability
 const styles = {
   container: {
     padding: "40px 60px",

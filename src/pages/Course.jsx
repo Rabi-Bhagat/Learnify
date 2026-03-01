@@ -1,9 +1,12 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import Header from "../components/Dashboard_header";
 import Footer from "../components/Footer";
 import { FaArrowLeft } from "react-icons/fa";
-export const coursesData = [
+import { courseAPI } from "../services/api";
+
+// Fallback data if backend is not available
+export const fallbackCoursesData = [
   {
     title: "Conversational Spanish",
     subject: "Spanish",
@@ -91,6 +94,44 @@ const CourseCard = ({ course, index }) => {
 
 //  Main Page Component
 const CoursesPage = () => {
+  const [courses, setCourses] = useState(fallbackCoursesData);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchCourses = async () => {
+      try {
+        const data = await courseAPI.getAllCourses();
+        if (data && data.courses && data.courses.length > 0) {
+          setCourses(data.courses);
+          localStorage.setItem('courses', JSON.stringify(data.courses));
+        } else {
+          localStorage.setItem('courses', JSON.stringify(fallbackCoursesData));
+        }
+      } catch (error) {
+        console.log("Using fallback course data:", error.message);
+        localStorage.setItem('courses', JSON.stringify(fallbackCoursesData));
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchCourses();
+  }, []);
+
+  if (loading) {
+    return (
+      <div style={styles.pageContainer}>
+        <Header />
+        <main style={styles.mainContent}>
+          <div style={{ color: "#fff", textAlign: "center", padding: "50px" }}>
+            Loading courses...
+          </div>
+        </main>
+        <Footer />
+      </div>
+    );
+  }
+
   return (
     <div style={styles.pageContainer}>
       <Header />
@@ -99,7 +140,7 @@ const CoursesPage = () => {
           <FaArrowLeft style={{ marginRight: "8px" }} /> Back
         </Link>
         <div style={styles.courseGrid}>
-          {coursesData.map((course, index) => (
+          {courses.map((course, index) => (
             <CourseCard key={index} course={course} index={index} />
           ))}
         </div>
@@ -115,87 +156,94 @@ const styles = {
     display: "flex",
     flexDirection: "column",
     minHeight: "100vh",
-    backgroundColor: "#1e1e2d",
+    background: "var(--bg-primary)",
+    fontFamily: "Inter, sans-serif"
   },
 
-  mainContent: { flex: 1, padding: "20px 50px" },
-  backButton: {
-    background: "none",
-    border: "1px solid #4a4a6a",
-    color: "#fff",
-    padding: "10px 20px",
-    borderRadius: "8px",
-    cursor: "pointer",
-    marginBottom: "20px",
-    display: "flex",
-    alignItems: "center",
-  },
+  mainContent: { flex: 1, padding: "40px" },
   courseGrid: {
     display: "grid",
     gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))",
-    gap: "30px",
+    gap: "32px",
   },
   card: {
-    backgroundColor: "#fff",
-    borderRadius: "10px",
+    background: "rgba(30, 41, 59, 0.4)",
+    backdropFilter: "blur(12px)",
+    WebkitBackdropFilter: "blur(12px)",
+    borderRadius: "var(--radius-lg)",
     overflow: "hidden",
-    boxShadow: "0 4px 8px rgba(0,0,0,0.2)",
+    border: "1px solid var(--border-color)",
+    boxShadow: "0 10px 25px -5px rgba(0, 0, 0, 0.5)",
     display: "flex",
     flexDirection: "column",
+    transition: "transform 0.3s ease, box-shadow 0.3s ease",
   },
-  cardImage: { height: "180px", backgroundColor: "#e0e0e0" },
+  cardImage: { 
+    height: "200px", 
+    background: "linear-gradient(135deg, var(--bg-tertiary) 0%, rgba(56, 189, 248, 0.1) 100%)",
+    borderBottom: "1px solid var(--border-color)"
+  },
   cardContent: {
-    padding: "20px",
+    padding: "24px",
     flex: 1,
     display: "flex",
     flexDirection: "column",
   },
-  cardTitle: { margin: "0 0 5px 0", color: "#333" },
-  cardSubject: { margin: "0 0 15px 0", color: "#777", fontWeight: "normal" },
+  cardTitle: { margin: "0 0 8px 0", color: "var(--text-primary)", fontSize: "1.4rem" },
+  cardSubject: { margin: "0 0 16px 0", color: "var(--accent-primary)", fontWeight: "600" },
   cardDescription: {
-    fontSize: "0.9rem",
-    color: "#555",
+    fontSize: "0.95rem",
+    color: "var(--text-secondary)",
     flex: 1,
     lineHeight: 1.6,
   },
   levelTag: {
-    padding: "4px 10px",
-    borderRadius: "12px",
-    fontSize: "0.8rem",
+    padding: "6px 12px",
+    borderRadius: "16px",
+    fontSize: "0.85rem",
+    fontWeight: "600",
     alignSelf: "flex-start",
-    margin: "15px 0",
+    margin: "16px 0",
+    border: "1px solid rgba(255, 255, 255, 0.1)"
   },
-  cardActions: { display: "flex", gap: "10px", marginTop: "auto" },
+  cardActions: { display: "flex", gap: "12px", marginTop: "auto" },
   enrollButton: {
-    flex: 1,
-    backgroundColor: "#007bff",
+    width: "100%",
+    background: "linear-gradient(to right, var(--accent-primary), var(--accent-secondary))",
     color: "#fff",
     border: "none",
     padding: "12px",
-    borderRadius: "8px",
+    borderRadius: "var(--radius-md)",
     cursor: "pointer",
+    fontWeight: "600",
+    boxShadow: "0 4px 14px 0 rgba(56, 189, 248, 0.39)",
+    transition: "transform 0.2s ease, box-shadow 0.2s ease",
   },
   detailsButton: {
-    flex: 1,
-    backgroundColor: "#fff",
-    color: "#555",
-    border: "1px solid #ccc",
+    width: "100%",
+    backgroundColor: "transparent",
+    color: "var(--text-primary)",
+    border: "1px solid var(--border-color)",
     padding: "12px",
-    borderRadius: "8px",
+    borderRadius: "var(--radius-md)",
     cursor: "pointer",
+    fontWeight: "600",
+    transition: "background var(--transition-fast)",
   },
 
   backButton: {
-    background: "none",
-    border: "1px solid #4a4a6a",
-    color: "#fff",
+    background: "rgba(255, 255, 255, 0.05)",
+    border: "1px solid var(--border-color)",
+    color: "var(--text-primary)",
     padding: "10px 20px",
-    borderRadius: "8px",
+    borderRadius: "var(--radius-md)",
     cursor: "pointer",
-    marginBottom: "20px",
+    marginBottom: "24px",
     display: "inline-flex",
     alignItems: "center",
     textDecoration: "none",
+    fontWeight: "500",
+    transition: "background var(--transition-fast)",
   },
 };
 
