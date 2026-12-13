@@ -8,6 +8,7 @@ const Login = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [otpSent, setOtpSent] = useState(false);
+  const [backendOtpPending, setBackendOtpPending] = useState(false);
   const [inputCode, setInputCode] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -22,14 +23,21 @@ const Login = () => {
       const data = await authAPI.login(email, password);
       if (data.accessToken) {
         localStorage.setItem("userToken", data.accessToken);
-        localStorage.setItem("refreshToken", data.refreshToken);
-        localStorage.setItem("userId", data.userId);
+        localStorage.setItem("refreshToken", data.refreshToken || "");
+        localStorage.setItem("userId", data.userId || "");
+        if (data.username) {
+          localStorage.setItem("userName", data.username);
+        }
         localStorage.setItem("userEmail", email);
         navigate("/dashboard");
       } else {
         setError("Login failed. Please try again.");
       }
     } catch (err) {
+      if (err.data?.redirect) {
+        setBackendOtpPending(true);
+        setOtpSent(true);
+      }
       setError(err.message || "Failed to sign in");
     } finally {
       setLoading(false);
@@ -64,9 +72,32 @@ const Login = () => {
     }
   };
 
-  const verifyCodeAndLogin = (e) => {
+  const verifyCodeAndLogin = async (e) => {
     e.preventDefault();
     setError("");
+
+    if (backendOtpPending) {
+      setLoading(true);
+      try {
+        const data = await authAPI.verifyOtp(email, inputCode.trim());
+        if (data.accessToken) {
+          localStorage.setItem("userToken", data.accessToken);
+          localStorage.setItem("refreshToken", data.refreshToken || "");
+          localStorage.setItem("userId", data.userId || "");
+          if (data.username) {
+            localStorage.setItem("userName", data.username);
+          }
+          localStorage.setItem("userEmail", email);
+          navigate("/dashboard");
+        }
+      } catch (err) {
+        setError(err.message || "Invalid OTP code");
+      } finally {
+        setLoading(false);
+      }
+      return;
+    }
+
     const stored = sessionStorage.getItem(`loginOtp:${email}`);
     if (!stored) {
       setError("No code found. Please send code again.");
@@ -166,7 +197,9 @@ const Login = () => {
                   type="button"
                   onClick={() => {
                     setOtpSent(false);
+                    setBackendOtpPending(false);
                     setInputCode("");
+                    setError("");
                   }}
                   style={styles.secondaryButton}
                 >

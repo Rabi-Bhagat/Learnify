@@ -13,9 +13,6 @@ import {
   FaLink,
   FaUserPlus,
   FaKey,
-  FaFacebook,
-  FaLinkedin,
-  FaTwitter,
 } from "react-icons/fa";
 
 const WhyChooseUs = () => (

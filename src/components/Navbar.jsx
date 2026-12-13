@@ -1,6 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import About from "./About";
+
 function Navbar() {
   const navbarStyle = {
     position: "fixed",
@@ -56,7 +56,7 @@ function Navbar() {
         <Link to="/" style={linkStyle}>
           Home
         </Link>
-        <Link to="/Contact" style={linkStyle}>
+        <Link to="/contact" style={linkStyle}>
           Contact
         </Link>
         <Link to="/about" style={linkStyle}>

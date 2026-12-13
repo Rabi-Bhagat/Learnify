@@ -1,15 +1,16 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import heroImage from "../assets/a.jpg";
 
 const HeroSection = () => (
   <div style={styles.heroContainer}>
     <div style={{ maxWidth: "50%" }}>
-      <h1 style={{ color: "white", fontSize: "4rem", marginBottom: "20px" }}>
+      <h1 style={{ color: "var(--text-primary)", fontSize: "4rem", marginBottom: "20px", lineHeight: 1.1 }}>
         Learnify Website
       </h1>
       <h2
         style={{
-          color: "#4CAF50",
+          color: "var(--accent-primary)",
           fontSize: "2.5rem",
           letterSpacing: "2px",
           marginBottom: "40px",
@@ -22,8 +23,7 @@ const HeroSection = () => (
       </Link>
     </div>
     <div style={{ flexShrink: 0 }}>
-      {/* This assumes you have an image named a.png in your /public folder */}
-      <img src="/a.png" alt="Learnify" style={styles.heroImage} />
+      <img src={heroImage} alt="Learnify" style={styles.heroImage} />
     </div>
   </div>
 );
@@ -33,25 +33,31 @@ const styles = {
     display: "flex",
     alignItems: "center",
     justifyContent: "space-between",
-    padding: "60px 80px",
-    backgroundColor: "black",
-    minHeight: "80vh",
+    padding: "110px 80px 60px",
+    background: "linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-tertiary) 100%)",
+    minHeight: "85vh",
+    gap: "40px",
+    flexWrap: "wrap",
   },
   heroButton: {
     padding: "15px 60px",
-    backgroundColor: "#6a0dad",
+    background: "linear-gradient(to right, var(--accent-primary), var(--accent-secondary))",
     color: "white",
-    borderRadius: "8px",
+    borderRadius: "var(--radius-md)",
     border: "none",
     cursor: "pointer",
     textTransform: "uppercase",
     fontSize: "1rem",
     fontWeight: "bold",
+    boxShadow: "0 4px 20px 0 rgba(56, 189, 248, 0.4)",
   },
   heroImage: {
-    width: "500px",
+    width: "480px",
+    maxWidth: "100%",
     height: "auto",
-    borderRadius: "15px",
+    borderRadius: "var(--radius-lg)",
+    boxShadow: "0 20px 40px rgba(0, 0, 0, 0.4)",
+    border: "1px solid var(--border-color)",
   },
 };
 

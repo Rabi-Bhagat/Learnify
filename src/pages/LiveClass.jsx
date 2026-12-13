@@ -30,20 +30,22 @@ const otherParticipants = [
 // --- Reusable Components ---
 
 // Header Component
-const Header = () => (
+const Header = ({ inCall, onJoin }) => (
   <header style={styles.header}>
     <nav style={styles.nav}>
-      <Link to="/Dashboard" style={styles.navLink}>
+      <Link to="/dashboard" style={styles.navLink}>
         Home
       </Link>
-      <Link to="/Contact" style={styles.navLink}>
+      <Link to="/contact" style={styles.navLink}>
         Contact
       </Link>
       <Link to="/about" style={styles.navLink}>
         About
       </Link>
     </nav>
-    <button style={styles.joinButton}>Join</button>
+    <button style={styles.joinButton} onClick={onJoin}>
+      {inCall ? "In Class" : "Join"}
+    </button>
   </header>
 );
 
@@ -162,7 +164,7 @@ const ControlBar = ({
 );
 
 // Chat Panel
-const ChatPanel = () => {
+const ChatPanel = ({ onAttachmentClick }) => {
   const [messages, setMessages] = useState([
     { id: 1, text: "hi!!", user: "self" },
   ]);
@@ -173,12 +175,12 @@ const ChatPanel = () => {
     if (newMessage.trim() === "") return;
 
     const newMsgObject = {
-      id: messages.length + 1,
+      id: Date.now(),
       text: newMessage,
-      user: "self", // In a real app, this would be dynamic
+      user: "self",
     };
 
-    setMessages([...messages, newMsgObject]);
+    setMessages((prev) => [...prev, newMsgObject]);
     setNewMessage("");
   };
 
@@ -194,7 +196,7 @@ const ChatPanel = () => {
         ))}
       </div>
       <form onSubmit={handleSendMessage} style={styles.chatInputArea}>
-        <button type="button" style={styles.plusButton}>
+        <button type="button" style={styles.plusButton} onClick={onAttachmentClick}>
           <FaPlus />
         </button>
         <input
@@ -222,11 +224,26 @@ const LiveClass = () => {
   const [toast, setToast] = useState(null);
   const videoRef = useRef(null);
   const screenStreamRef = useRef(null);
+  const toastTimerRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) {
+        clearTimeout(toastTimerRef.current);
+      }
+      if (screenStreamRef.current) {
+        screenStreamRef.current.getTracks().forEach((track) => track.stop());
+      }
+    };
+  }, []);
 
   // Show notification
   const showToast = (message) => {
     setToast(message);
-    setTimeout(() => setToast(null), 3000);
+    if (toastTimerRef.current) {
+      clearTimeout(toastTimerRef.current);
+    }
+    toastTimerRef.current = setTimeout(() => setToast(null), 3000);
   };
 
   // Handle mic toggle
@@ -296,7 +313,7 @@ const LiveClass = () => {
 
   return (
     <div style={styles.pageContainer}>
-      <Header />
+      <Header inCall={inCall} onJoin={handleRejoin} />
       <main style={styles.mainContent}>
         <div style={styles.videoPanel}>
           {inCall ? (
@@ -356,7 +373,7 @@ const LiveClass = () => {
             onEndCall={handleEndCall}
           />
         </div>
-        <ChatPanel />
+        <ChatPanel onAttachmentClick={() => showToast("File sharing coming soon")} />
       </main>
       <Footer />
       {toast && <Toast message={toast} onClose={() => setToast(null)} />}

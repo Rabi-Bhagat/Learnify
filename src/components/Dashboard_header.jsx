@@ -1,24 +1,29 @@
 import React from "react";
 import { Link } from "react-router-dom"; // Use Link for internal navigation
 
-const DashboardHeader = () => (
-  <header style={styles.header}>
-    <input
-      type="text"
-      placeholder="Search your language partner..."
-      style={styles.searchInput}
-    />
-    <div style={styles.headerRight}>
-      <Link to="/profile" style={styles.settingsButton}>
-        Setting...
-      </Link>
+const DashboardHeader = () => {
+  const userName = localStorage.getItem("userName") || localStorage.getItem("userEmail") || "Learnify";
+  const initial = userName.trim().charAt(0).toUpperCase() || "L";
 
-      <Link to="/personalDetails" style={styles.avatar}>
-        A
-      </Link>
-    </div>
-  </header>
-);
+  return (
+    <header style={styles.header}>
+      <input
+        type="text"
+        placeholder="Search your language partner..."
+        style={styles.searchInput}
+      />
+      <div style={styles.headerRight}>
+        <Link to="/personalDetails" style={styles.settingsButton}>
+          Settings
+        </Link>
+
+        <Link to="/personalDetails" style={styles.avatar}>
+          {initial}
+        </Link>
+      </div>
+    </header>
+  );
+};
 const styles = {
   header: {
     display: "flex",

@@ -2,7 +2,6 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { FaHistory, FaCommentDots, FaPencilAlt } from "react-icons/fa";
 import hirdentImage from "../assets/hirdent.jpg";
-import MessagesPage from "../pages/Messages_page";
 
 const statCards = [
   {
@@ -36,45 +35,48 @@ const pricingPlans = [
     title: "Pro Learner",
     price: "$19.99/month",
     features: [
-      "Access to 5 Unique courses",
-      "Free study materials",
-      "Core language exercises",
+      "Access to 15 Unique courses",
+      "Unlimited 1-on-1 practice",
+      "Priority tutor matching",
     ],
   },
   {
-    title: "Pro Learner",
+    title: "Premium Learner",
     price: "$29.99/month",
     features: [
-      "Access to 5 Unique courses",
-      "Free study materials",
-      "Core language exercises",
+      "Unlimited access to all courses",
+      "Dedicated 1-on-1 tutoring",
+      "Verified certificates",
     ],
   },
 ];
 
 const languages = [
   "English",
-  "Japan",
-  "Spainsh",
+  "Japanese",
+  "Spanish",
   "German",
   "Korean",
   "Italian",
 ];
 
-const DashboardMainComponent = () => (
-  <main style={styles.mainContent}>
-    {/* User Profile Card */}
-    <Link to="/personalDetails" style={styles.profileLink}>
-      <div style={{ ...styles.card, ...styles.profileCard }}>
-        <img src={hirdentImage} alt="User" style={styles.profileImage} />
-        <div>
-          <h6>Hirdent Rajbanshi</h6>
-          <h6>Fluent in : Nepali and Bhojpuri</h6>
-          <h6>Learning : Madrasi</h6>
-          <h6>1 Session Completed</h6>
+const DashboardMainComponent = () => {
+  const displayName = localStorage.getItem("userName") || "Hirdent Rajbanshi";
+
+  return (
+    <main style={styles.mainContent}>
+      {/* User Profile Card */}
+      <Link to="/personalDetails" style={styles.profileLink}>
+        <div style={{ ...styles.card, ...styles.profileCard }}>
+          <img src={hirdentImage} alt="User" style={styles.profileImage} />
+          <div>
+            <h6>{displayName}</h6>
+            <h6>Fluent in : Nepali and Bhojpuri</h6>
+            <h6>Learning : Spanish</h6>
+            <h6>1 Session Completed</h6>
+          </div>
         </div>
-      </div>
-    </Link>
+      </Link>
 
     {/* Gamification / Progress Overview (New Feature) */}
     <section style={styles.gamificationSection}>
@@ -141,7 +143,8 @@ const DashboardMainComponent = () => (
       ))}
     </section>
   </main>
-);
+  );
+};
 
 // Styles for the component
 const styles = {

@@ -4,9 +4,9 @@ import Footer from "./Footer";
 
 const Legal = () => {
   return (
-    <>
+    <div style={{ backgroundColor: "#fff", minHeight: "100vh", display: "flex", flexDirection: "column" }}>
       <Header />
-      <div style={styles.container}>
+      <div style={{ ...styles.container, flex: 1 }}>
         <h1 style={styles.mainTitle}>Legal Information</h1>
 
         <section style={styles.section}>
@@ -51,7 +51,7 @@ const Legal = () => {
         </section>
       </div>
       <Footer theme="light" />
-    </>
+    </div>
   );
 };
 

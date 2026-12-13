@@ -1,5 +1,5 @@
 import React, { Suspense, lazy } from "react";
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, Navigate } from "react-router-dom";
 import Loader from "./components/Loader";
 
 // Lazy load all pages for smooth transitions and code splitting
@@ -36,12 +36,15 @@ function App() {
         <Route path="/messages" element={<MessagesPage />} />
         <Route path="/reviews" element={<Reviews />} />
         <Route path="/personalDetails" element={<PersonalDetails />} />
+        <Route path="/profile" element={<PersonalDetails />} />
         <Route path="/Signup" element={<Signup />} />
         <Route path="/About" element={<About />} />
         <Route path="/Contact" element={<Contact />} />
         <Route path="/Resources" element={<Resources />} />
         <Route path="/Legal" element={<Legal />} />
         <Route path="/plan/:id" element={<Selectthisplan />} />
+        <Route path="/select-plan/:id" element={<Selectthisplan />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </Suspense>
   );

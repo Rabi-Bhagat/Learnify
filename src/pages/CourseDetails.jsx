@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 import { fallbackCoursesData } from "./Course";
-import { courseAPI } from "../services/api";
 import Header from "../components/Dashboard_header";
 import Footer from "../components/Footer";
 
@@ -11,14 +10,31 @@ const CourseDetails = () => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Try to get course from localStorage (set by Course page) or use fallback
-    const storedCourses = localStorage.getItem('courses');
-    if (storedCourses) {
-      const courses = JSON.parse(storedCourses);
-      setCourse(courses[Number(id)]);
-    } else {
-      setCourse(fallbackCoursesData[Number(id)]);
+    let courses = fallbackCoursesData;
+    try {
+      const storedCourses = localStorage.getItem("courses");
+      if (storedCourses) {
+        const parsed = JSON.parse(storedCourses);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          courses = parsed;
+        }
+      }
+    } catch {
+      courses = fallbackCoursesData;
     }
+
+    const index = Number(id);
+    const found = Number.isInteger(index) && index >= 0 ? courses[index] : null;
+    setCourse(
+      found
+        ? {
+            ...found,
+            subject: found.subject || found.category || "Language",
+            description: found.description || found.discription || "",
+            level: found.level || "All Levels",
+          }
+        : null
+    );
     setLoading(false);
   }, [id]);
 

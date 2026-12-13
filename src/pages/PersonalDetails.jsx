@@ -1,68 +1,68 @@
 import React from "react";
-// Importing the necessary icons from Font Awesome
 import { Link } from "react-router-dom";
 import hirdentImage from "../assets/hirdent.jpg";
 import Sidebar from "../components/Sidebar";
 import Footer from "../components/Footer";
-import {
-  FaTachometerAlt,
-  FaBook,
-  FaChalkboardTeacher,
-  FaEnvelope,
-  FaStar,
-  FaSignOutAlt,
-  FaArrowLeft,
-  FaFacebook,
-  FaLinkedin,
-  FaTwitter,
-} from "react-icons/fa";
 
-// Reusable components from the dashboard layout
+const Header = () => {
+  const userName = localStorage.getItem("userName") || localStorage.getItem("userEmail") || "Learnify";
+  const initial = userName.trim().charAt(0).toUpperCase() || "L";
 
-const Header = () => (
-  <header style={styles.header}>
-    <div style={styles.headerLeft}>
-      <input
-        type="text"
-        placeholder="Search your language partner..."
-        style={styles.searchInput}
-      />
-      <button style={styles.settingsButton}>Setting...</button>
-      <div style={styles.avatar}>A</div>
-    </div>
-
-    <a href="Dashboard" style={styles.backButton}>
-      Back
-    </a>
-  </header>
-);
-
-// The main content for this specific page
-const PersonalDetailsContent = () => (
-  <main style={styles.mainContent}>
-    <div style={styles.topRow}>
-      {/* User Profile Card */}
-      <div style={{ ...styles.card, ...styles.profileCard }}>
-        <img
-          src={hirdentImage}
-          alt="User Profile"
-          style={styles.profileImage}
+  return (
+    <header style={styles.header}>
+      <div style={styles.headerLeft}>
+        <input
+          type="text"
+          placeholder="Search your language partner..."
+          style={styles.searchInput}
         />
-        <div style={styles.profileDetailsBox}>
-          <p>
-            <strong>Name:</strong> Hirdent Rajbanshi
-          </p>
-          <p>
-            <strong>Fluent in:</strong> Nepali, English chinese
-          </p>
-          <p>
-            <strong>Learning:</strong> Spanish
-          </p>
-          <p>
-            <strong>5 sessions complete</strong>
-          </p>
-        </div>
+        <Link to="/personalDetails" style={{ ...styles.settingsButton, textDecoration: "none" }}>
+          Settings
+        </Link>
+        <div style={styles.avatar}>{initial}</div>
       </div>
+
+      <Link to="/dashboard" style={styles.backButton}>
+        Back
+      </Link>
+    </header>
+  );
+};
+
+const PersonalDetailsContent = () => {
+  const displayName = localStorage.getItem("userName") || "Hirdent Rajbanshi";
+  const displayEmail = localStorage.getItem("userEmail");
+
+  return (
+    <main style={styles.mainContent}>
+      <div style={styles.topRow}>
+        {/* User Profile Card */}
+        <div style={{ ...styles.card, ...styles.profileCard }}>
+          <img
+            src={hirdentImage}
+            alt="User Profile"
+            style={styles.profileImage}
+          />
+          <div style={styles.profileDetailsBox}>
+            <p>
+              <strong>Name:</strong> {displayName}
+            </p>
+            {displayEmail && (
+              <p>
+                <strong>Email:</strong> {displayEmail}
+              </p>
+            )}
+            <p>
+              <strong>Fluent in:</strong> Nepali, English, Chinese
+            </p>
+            <p>
+              <strong>Learning:</strong> Spanish
+            </p>
+            <p>
+              <strong>5 sessions complete</strong>
+            </p>
+          </div>
+        </div>
 
       {/* Learning Language Card */}
       <div style={{ ...styles.card, ...styles.learningCard }}>
@@ -106,7 +106,8 @@ const PersonalDetailsContent = () => (
       </div>
     </div>
   </main>
-);
+  );
+};
 
 // The complete page component
 const PersonalDetails = () => {

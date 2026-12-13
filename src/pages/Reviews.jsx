@@ -4,15 +4,7 @@ import DashboardHeader from "../components/Dashboard_header";
 import Sidebar from "../components/Sidebar";
 import Footer from "../components/Footer";
 import {
-  FaTachometerAlt,
-  FaBook,
-  FaChalkboardTeacher,
-  FaEnvelope,
   FaStar,
-  FaSignOutAlt,
-  FaFacebook,
-  FaLinkedin,
-  FaTwitter,
   FaStarHalfAlt,
   FaRegStar,
 } from "react-icons/fa";
@@ -85,12 +77,22 @@ const ReviewsContent = ({ reviewData, setReviewData }) => {
       text: newReviewText,
     };
 
-    // Update the reviews list and total
-    setReviewData((prev) => ({
-      ...prev,
-      totalReviews: prev.totalReviews + 1,
-      reviews: [newReview, ...prev.reviews], // Add the new review to the top of the list
-    }));
+    // Update the reviews list, total, and recalculated overall rating
+    setReviewData((prev) => {
+      const nextTotal = prev.totalReviews + 1;
+      const nextOverall = Number(
+        (
+          (prev.overallRating * prev.totalReviews + newReviewRating) /
+          nextTotal
+        ).toFixed(1)
+      );
+      return {
+        ...prev,
+        overallRating: nextOverall,
+        totalReviews: nextTotal,
+        reviews: [newReview, ...prev.reviews],
+      };
+    });
 
     // Clear the input fields
     setNewReviewName("");
@@ -112,20 +114,20 @@ const ReviewsContent = ({ reviewData, setReviewData }) => {
         <div style={styles.breakdownContainer}>
           {/* Left Column */}
           <div>
-            <RatingBar label="Excellent" percentage={89} />
-            <RatingBar label="Very good" percentage={15} />
-            <RatingBar label="" percentage={2} />
+            <RatingBar label="Excellent" percentage={82} />
+            <RatingBar label="Very good" percentage={14} />
+            <RatingBar label="Average" percentage={4} />
             <hr style={styles.divider} />
             <RatingBar label="Teaching Style" score={4.5} />
-            <RatingBar label="Teaching Style" score={4.6} />
+            <RatingBar label="Course Content" score={4.6} />
           </div>
           {/* Right Column */}
           <div>
-            <RatingBar label="Very good" percentage={89} />
-            <RatingBar label="Average" percentage={15} />
+            <RatingBar label="Helpful Feedback" percentage={89} />
+            <RatingBar label="Responsiveness" percentage={85} />
             <hr style={styles.divider} />
-            <RatingBar label="Teaching Style" score={4.7} />
-            <RatingBar label="Teaching Style" score={4.5} />
+            <RatingBar label="Communication" score={4.7} />
+            <RatingBar label="Pacing" score={4.5} />
           </div>
         </div>
       </div>
@@ -265,12 +267,8 @@ const styles = {
   },
   breakdownContainer: {
     display: "grid",
-    gridTemplateColumns: "1fr 1fr",
-    gap: "48px",
-    "@media (max-width: 768px)": {
-      gridTemplateColumns: "1fr",
-      gap: "24px"
-    }
+    gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
+    gap: "32px",
   },
   ratingBarContainer: {
     display: "flex",
@@ -279,7 +277,7 @@ const styles = {
     marginBottom: "12px",
     fontSize: "0.95rem",
   },
-  ratingBarLabel: { width: "100px", color: "var(--text-secondary)" },
+  ratingBarLabel: { width: "120px", color: "var(--text-secondary)" },
   progressBar: {
     flex: 1,
     height: "10px",
@@ -299,10 +297,6 @@ const styles = {
   reviewItem: { 
     borderBottom: "1px solid var(--border-color)", 
     padding: "24px 0",
-    "&:last-child": {
-      borderBottom: "none",
-      paddingBottom: 0
-    }
   },
   reviewHeader: {
     display: "flex",

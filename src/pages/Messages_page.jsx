@@ -8,18 +8,7 @@ import a from "../assets/a.jpg";
 import b from "../assets/b.jpg";
 import c from "../assets/c.jpg";
 
-import {
-  FaTachometerAlt,
-  FaBook,
-  FaChalkboardTeacher,
-  FaEnvelope,
-  FaStar,
-  FaSignOutAlt,
-  FaPlus,
-  FaFacebook,
-  FaLinkedin,
-  FaTwitter,
-} from "react-icons/fa";
+import { FaPlus } from "react-icons/fa";
 
 // --- Mock Data ---
 const initialConversations = {
@@ -75,27 +64,28 @@ const ConversationList = ({ conversations, activeConvId, setActiveConvId }) => (
   </div>
 );
 
-const ChatWindow = ({ messages, setMessages, activeConvId }) => {
+const ChatWindow = ({ messages, setMessages, activeConvId, onUpdateLastMessage }) => {
   const [newMessage, setNewMessage] = useState("");
   const chatEndRef = useRef(null);
 
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages]);
+  }, [messages, activeConvId]);
 
   const handleSendMessage = (e) => {
     e.preventDefault();
     if (!newMessage.trim()) return;
 
+    const text = newMessage.trim();
     const newMsg = {
       id: Date.now().toString(),
-      text: newMessage,
+      text,
       user: "self",
     };
 
-    // In a real app, you'd send this to a server. Here we just update local state.
     const updatedMessages = [...(messages[activeConvId] || []), newMsg];
     setMessages({ ...messages, [activeConvId]: updatedMessages });
+    onUpdateLastMessage(activeConvId, text);
     setNewMessage("");
   };
 
@@ -141,6 +131,16 @@ const MessagesPage = () => {
   const [messages, setMessages] = useState(initialMessages);
   const [activeConvId, setActiveConvId] = useState("1"); // Set 'Sujan Subedei' as active initially
 
+  const handleUpdateLastMessage = (convId, text) => {
+    setConversations((prev) => ({
+      ...prev,
+      [convId]: {
+        ...prev[convId],
+        lastMessage: text,
+      },
+    }));
+  };
+
   return (
     <div style={styles.pageContainer}>
       <Sidebar />
@@ -156,6 +156,7 @@ const MessagesPage = () => {
             messages={messages}
             setMessages={setMessages}
             activeConvId={activeConvId}
+            onUpdateLastMessage={handleUpdateLastMessage}
           />
         </main>
         <Footer />

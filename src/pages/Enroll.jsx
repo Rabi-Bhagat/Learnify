@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { fallbackCoursesData } from "./Course";
-import { courseAPI } from "../services/api";
 import Header from "../components/Dashboard_header";
 import Footer from "../components/Footer";
 
@@ -14,28 +13,57 @@ const Enroll = () => {
   const [email, setEmail] = useState("");
 
   useEffect(() => {
-    const storedCourses = localStorage.getItem('courses');
-    if (storedCourses) {
-      const courses = JSON.parse(storedCourses);
-      setCourse(courses[Number(id)]);
-    } else {
-      setCourse(fallbackCoursesData[Number(id)]);
+    let courses = fallbackCoursesData;
+    try {
+      const storedCourses = localStorage.getItem("courses");
+      if (storedCourses) {
+        const parsed = JSON.parse(storedCourses);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          courses = parsed;
+        }
+      }
+    } catch {
+      courses = fallbackCoursesData;
     }
+
+    const index = Number(id);
+    const found = Number.isInteger(index) && index >= 0 ? courses[index] : null;
+    setCourse(
+      found
+        ? {
+            ...found,
+            subject: found.subject || found.category || "Language",
+            description: found.description || found.discription || "",
+            level: found.level || "All Levels",
+          }
+        : null
+    );
     setLoading(false);
-    
-    // Pre-fill email if user is logged in
-    const userEmail = localStorage.getItem('userEmail');
+
+    const userName = localStorage.getItem("userName");
+    const userEmail = localStorage.getItem("userEmail");
+    if (userName) setFullName(userName);
     if (userEmail) setEmail(userEmail);
   }, [id]);
 
   const handleEnrollment = async (e) => {
     e.preventDefault();
     try {
-      // In a real app, you'd send this to the backend
+      const existing = JSON.parse(localStorage.getItem("enrolledCourses") || "[]");
+      const alreadyEnrolled = existing.some((item) => item.title === course.title);
+      if (!alreadyEnrolled) {
+        existing.push({
+          id,
+          title: course.title,
+          subject: course.subject,
+          enrolledAt: new Date().toISOString(),
+        });
+        localStorage.setItem("enrolledCourses", JSON.stringify(existing));
+      }
       alert(`Successfully enrolled in ${course.title}!`);
-      navigate('/dashboard');
+      navigate("/dashboard");
     } catch (error) {
-      alert('Enrollment failed. Please try again.');
+      alert("Enrollment failed. Please try again.");
     }
   };
 

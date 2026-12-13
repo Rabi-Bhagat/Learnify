@@ -52,23 +52,22 @@ const ResourceCard = ({ icon, title, description, link }) => (
 // This is the main component for the Resources page
 const Resources = () => {
   return (
-    <>
+    <div style={{ backgroundColor: "#fff", minHeight: "100vh", display: "flex", flexDirection: "column" }}>
       <Header />
-      <div style={styles.container}>
+      <div style={{ ...styles.container, flex: 1 }}>
         <h1 style={styles.title}>Learning Resources</h1>
         <p style={styles.subtitle}>
           A curated list of tools and websites to help you on your language
           learning journey.
         </p>
         <div style={styles.grid}>
-          {/* We map over the data array to create a card for each item */}
           {resourcesData.map((resource) => (
             <ResourceCard key={resource.title} {...resource} />
           ))}
         </div>
       </div>
       <Footer theme="light" />
-    </>
+    </div>
   );
 };
 

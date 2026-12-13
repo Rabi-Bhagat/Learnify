@@ -1,7 +1,7 @@
 // src/components/Selectthisplan.jsx
 
 import React, { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, Link } from "react-router-dom";
 
 const pricingPlans = [
   {
@@ -86,14 +86,15 @@ const Selectthisplan = () => {
   const [upiName, setUpiName] = useState("Learnify");
   const [amount, setAmount] = useState(extractAmount(plan.price));
   const [showQr, setShowQr] = useState(false);
+  const [qrError, setQrError] = useState(false);
   const [upiDeepLink, setUpiDeepLink] = useState("");
 
   useEffect(() => {
-    // reset when plan changes
     setVideos(plan.videos || []);
     setAmount(extractAmount(plan.price));
     setShowQr(false);
-  }, [id]);
+    setQrError(false);
+  }, [id, plan.price, plan.videos]);
 
   const handleAddVideoByFilename = (e) => {
     e.preventDefault();
@@ -119,6 +120,7 @@ const Selectthisplan = () => {
       amount
     )}&cu=INR&tn=${encodeURIComponent(`${plan.title} subscription`)}`;
     setUpiDeepLink(upi);
+    setQrError(false);
     setShowQr(true);
   };
 
@@ -138,6 +140,11 @@ const Selectthisplan = () => {
 
   return (
     <div style={styles.container}>
+      <div style={{ maxWidth: "1400px", margin: "0 auto 1rem" }}>
+        <Link to="/dashboard" style={{ color: "#9ecbff", textDecoration: "none" }}>
+          ← Back to Dashboard
+        </Link>
+      </div>
       <h1 style={styles.header}>{plan.title}</h1>
       <p style={styles.price}>{plan.price}</p>
 
@@ -247,19 +254,37 @@ const Selectthisplan = () => {
             {showQr && (
               <div style={{ marginTop: 16, textAlign: "center" }}>
                 <h4>Scan QR to pay</h4>
-                {/* Google chart QR generator (public). Replace with your own QR generator if needed. */}
-                <img
-                  alt="UPI QR"
-                  src={`https://chart.googleapis.com/chart?chs=300x300&cht=qr&chl=${encodeURIComponent(
-                    upiDeepLink
-                  )}`}
-                  style={{
-                    width: 220,
-                    height: 220,
-                    background: "#fff",
-                    borderRadius: 8,
-                  }}
-                />
+                {!qrError ? (
+                  <img
+                    alt="UPI QR"
+                    src={`https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(
+                      upiDeepLink
+                    )}`}
+                    onError={() => setQrError(true)}
+                    style={{
+                      width: 220,
+                      height: 220,
+                      background: "#fff",
+                      borderRadius: 8,
+                      padding: 8,
+                    }}
+                  />
+                ) : (
+                  <div
+                    style={{
+                      padding: 16,
+                      background: "#1e1e2d",
+                      borderRadius: 8,
+                      border: "1px solid #3a3a5a",
+                      wordBreak: "break-all",
+                      fontSize: "0.85rem",
+                      color: "#cfcfd9",
+                    }}
+                  >
+                    QR preview unavailable offline. Use the UPI link below:
+                    <div style={{ marginTop: 8, color: "#9ecbff" }}>{upiDeepLink}</div>
+                  </div>
+                )}
                 <div
                   style={{
                     marginTop: 8,
